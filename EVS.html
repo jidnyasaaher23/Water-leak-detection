@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Leak Detection System</title>
+  <style>
+    :root {
+      --green: #1f8f5f;
+      --green-dark: #0f5f43;
+      --green-light: #dff7ea;
+      --mint: #f2fbf6;
+      --blue: #2f80ed;
+      --yellow: #f6c343;
+      --red: #e5484d;
+      --text: #1d2b24;
+      --muted: #66756e;
+      --white: #ffffff;
+      --shadow: 0 18px 45px rgba(20, 83, 55, 0.13);
+      --radius: 22px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: linear-gradient(180deg, #eefaf3 0%, #ffffff 45%, #f6fbf8 100%);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .page {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    header {
+      min-height: 88vh;
+      display: grid;
+      place-items: center;
+      padding: 48px 0;
+    }
+
+    .hero {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .hero-content {
+      padding: 28px 0;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 14px;
+      border-radius: 999px;
+      background: var(--green-light);
+      color: var(--green-dark);
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-bottom: 24px;
+    }
+
+    .badge span {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 0 6px rgba(31, 143, 95, 0.14);
+    }
+
+    h1 {
+      max-width: 860px;
+      font-size: clamp(2.3rem, 6vw, 5.1rem);
+      line-height: 1.02;
+      letter-spacing: 0;
+      color: #123727;
+      margin-bottom: 22px;
+    }
+
+    .tagline {
+      max-width: 640px;
+      font-size: clamp(1.05rem, 2vw, 1.35rem);
+      color: var(--muted);
+      margin-bottom: 30px;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: 0;
+      cursor: pointer;
+      border-radius: 14px;
+      padding: 14px 20px;
+      font-weight: 800;
+      font-size: 0.98rem;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+    }
+
+    .btn-primary {
+      background: var(--green);
+      color: var(--white);
+      box-shadow: 0 14px 28px rgba(31, 143, 95, 0.25);
+    }
+
+    .btn-secondary {
+      background: var(--white);
+      color: var(--green-dark);
+      box-shadow: var(--shadow);
+    }
+
+    .btn:hover {
+      transform: translateY(-3px);
+    }
+
+    .hero-visual {
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid rgba(31, 143, 95, 0.14);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 26px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-visual::before {
+      content: "";
+      position: absolute;
+      inset: auto -40px -70px auto;
+      width: 180px;
+      height: 180px;
+      background: radial-gradient(circle, rgba(31, 143, 95, 0.22), transparent 68%);
+    }
+
+    .pipe-card {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      gap: 22px;
+    }
+
+    .pipe {
+      height: 54px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #75d7a2, #2f9e73, #75d7a2);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .pipe::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        90deg,
+        transparent 0 24px,
+        rgba(255, 255, 255, 0.28) 24px 30px
+      );
+      animation: flow 1.8s linear infinite;
+    }
+
+    @keyframes flow {
+      from { transform: translateX(-40px); }
+      to { transform: translateX(40px); }
+    }
+
+    .sensor-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .sensor {
+      background: var(--mint);
+      border: 1px solid rgba(31, 143, 95, 0.14);
+      border-radius: 18px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .sensor strong {
+      display: block;
+      color: var(--green-dark);
+      font-size: 1.3rem;
+    }
+
+    .sensor small {
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    section {
+      padding: 56px 0;
+    }
+
+    .section-title {
+      font-size: clamp(1.8rem, 3vw, 2.6rem);
+      line-height: 1.15;
+      color: #123727;
+      margin-bottom: 14px;
+    }
+
+    .section-subtitle {
+      max-width: 760px;
+      color: var(--muted);
+      margin-bottom: 28px;
+      font-size: 1.05rem;
+    }
+
+    .grid {
+      display: grid;
+      gap: 22px;
+    }
+
+    .two-col {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .four-col {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .card {
+      background: var(--white);
+      border: 1px solid rgba(31, 143, 95, 0.12);
+      border-radius: var(--radius);
+      padding: 26px;
+      box-shadow: var(--shadow);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 24px 54px rgba(20, 83, 55, 0.17);
+    }
+
+    .card h3 {
+      color: var(--green-dark);
+      margin-bottom: 10px;
+      font-size: 1.25rem;
+    }
+
+    .card p {
+      color: var(--muted);
+    }
+
+    .dashboard {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .status-panel {
+      background: #123727;
+      color: var(--white);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .status-panel::after {
+      content: "";
+      position: absolute;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: rgba(72, 211, 138, 0.14);
+      right: -80px;
+      bottom: -90px;
+    }
+
+    .status-label {
+      color: rgba(255, 255, 255, 0.72);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-size: 0.78rem;
+      margin-bottom: 10px;
+    }
+
+    .status-value {
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      line-height: 1;
+      font-weight: 900;
+      margin-bottom: 18px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .status-message {
+      position: relative;
+      z-index: 1;
+      color: rgba(255, 255, 255, 0.78);
+      max-width: 420px;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .metric {
+      background: var(--white);
+      border: 1px solid rgba(31, 143, 95, 0.12);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .metric span {
+      display: block;
+      color: var(--muted);
+      font-weight: 800;
+      font-size: 0.82rem;
+      margin-bottom: 8px;
+    }
+
+    .metric strong {
+      font-size: 1.8rem;
+      color: #123727;
+    }
+
+    .metric em {
+      display: inline-block;
+      margin-top: 8px;
+      font-style: normal;
+      font-weight: 800;
+      color: var(--green);
+      background: var(--green-light);
+      padding: 5px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+    }
+
+    .controls {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .diagram {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      align-items: center;
+    }
+
+    .diagram-box {
+      min-height: 132px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      background: var(--white);
+      border: 1px solid rgba(31, 143, 95, 0.14);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      font-weight: 900;
+      color: var(--green-dark);
+      position: relative;
+    }
+
+    .diagram-box:not(:last-child)::after {
+      content: "→";
+      position: absolute;
+      right: -18px;
+      top: 50%;
+      transform: translate(50%, -50%);
+      color: var(--green);
+      background: var(--green-light);
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      z-index: 2;
+    }
+
+    .icon {
+      display: block;
+      font-size: 2rem;
+      margin-bottom: 8px;
+    }
+
+    .alert {
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      background: var(--green-light);
+      border: 1px solid rgba(31, 143, 95, 0.18);
+      color: var(--green-dark);
+      font-weight: 800;
+      box-shadow: var(--shadow);
+      transition: background 0.25s ease, color 0.25s ease, border 0.25s ease;
+    }
+
+    .alert.danger {
+      background: #fff1f1;
+      color: #9f2328;
+      border-color: rgba(229, 72, 77, 0.3);
+      animation: pulse 1s ease-in-out infinite alternate;
+    }
+
+    @keyframes pulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.015); }
+    }
+
+    .leak .status-panel {
+      background: #5f171b;
+    }
+
+    .leak .metric em {
+      color: #9f2328;
+      background: #fff1f1;
+    }
+
+    .leak .btn-primary {
+      background: var(--red);
+      box-shadow: 0 14px 28px rgba(229, 72, 77, 0.24);
+    }
+
+    footer {
+      margin-top: 42px;
+      padding: 30px 0;
+      text-align: center;
+      color: var(--muted);
+      border-top: 1px solid rgba(31, 143, 95, 0.14);
+    }
+
+    footer strong {
+      color: var(--green-dark);
+    }
+
+    @media (max-width: 900px) {
+      .hero,
+      .dashboard,
+      .two-col {
+        grid-template-columns: 1fr;
+      }
+
+      .four-col,
+      .diagram {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .diagram-box:not(:last-child)::after {
+        display: none;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .page {
+        width: min(100% - 22px, 1180px);
+      }
+
+      header {
+        min-height: auto;
+        padding: 34px 0;
+      }
+
+      .hero-visual,
+      .card,
+      .status-panel {
+        padding: 20px;
+      }
+
+      .sensor-row,
+      .metric-grid,
+      .four-col,
+      .diagram {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-actions,
+      .controls {
+        flex-direction: column;
+      }
+
+      .btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <div class="hero">
+        <div class="hero-content">
+          <div class="badge"><span></span> Environmental Studies Project</div>
+          <h1>Smart Leak Detection System in Water Pipelines using Pressure Sensors and AI Anomaly Detection</h1>
+          <p class="tagline">
+            Conserving water with intelligent pressure monitoring, early leak detection, and AI-powered pipeline safety alerts.
+          </p>
+          <div class="hero-actions">
+            <a href="#dashboard"><button class="btn btn-primary">View Dashboard</button></a>
+            <a href="#about"><button class="btn btn-secondary">Learn More</button></a>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="pipe-card">
+            <div class="pipe"></div>
+            <div class="sensor-row">
+              <div class="sensor">
+                <strong>72 PSI</strong>
+                <small>Sensor A</small>
+              </div>
+              <div class="sensor">
+                <strong>70 PSI</strong>
+                <small>Sensor B</small>
+              </div>
+              <div class="sensor">
+                <strong>73 PSI</strong>
+                <small>Sensor C</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section id="about">
+      <h2 class="section-title">About the System</h2>
+      <p class="section-subtitle">
+        This prototype shows how smart pressure sensing and AI can help identify pipeline leaks before they become major water losses.
+      </p>
+
+      <div class="grid two-col">
+        <div class="card">
+          <h3>Pressure Sensor Detection</h3>
+          <p>
+            Pressure sensors are placed along the pipeline to measure water pressure continuously.
+            A sudden drop may indicate a leak, while unusual pressure spikes may show blockage or flow disturbance.
+          </p>
+        </div>
+
+        <div class="card">
+          <h3>AI Anomaly Detection</h3>
+          <p>
+            The AI model learns normal pressure patterns over time. When readings move outside the expected range,
+            the system marks it as an anomaly and sends an alert for quick action.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="dashboard">
+      <h2 class="section-title">Live Monitoring Dashboard</h2>
+      <p class="section-subtitle">
+        A dashboard-style prototype that changes state when a possible pipeline leak is detected.
+      </p>
+
+      <div class="dashboard" id="dashboardState">
+        <div class="status-panel">
+          <div class="status-label">Pipeline Status</div>
+          <div class="status-value" id="pipelineStatus">Safe</div>
+          <p class="status-message" id="statusMessage">
+            Pressure levels are stable. No leak pattern detected in the current pipeline segment.
+          </p>
+        </div>
+
+        <div>
+          <div class="metric-grid">
+            <div class="metric">
+              <span>Pressure A</span>
+              <strong id="pressureA">72</strong>
+              <em id="stateA">Normal</em>
+            </div>
+            <div class="metric">
+              <span>Pressure B</span>
+              <strong id="pressureB">70</strong>
+              <em id="stateB">Normal</em>
+            </div>
+            <div class="metric">
+              <span>Pressure C</span>
+              <strong id="pressureC">73</strong>
+              <em id="stateC">Normal</em>
+            </div>
+          </div>
+
+          <div class="controls">
+            <button class="btn btn-primary" id="simulateBtn">Simulate Leak Detection</button>
+            <button class="btn btn-secondary" id="resetBtn">Reset System</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-title">Key Features</h2>
+      <p class="section-subtitle">
+        Designed for sustainability, faster response, and smarter water management.
+      </p>
+
+      <div class="grid four-col">
+        <div class="card">
+          <h3>Real-Time Monitoring</h3>
+          <p>Tracks pipeline pressure continuously for instant visibility.</p>
+        </div>
+        <div class="card">
+          <h3>AI-Based Prediction</h3>
+          <p>Recognizes unusual pressure patterns before damage increases.</p>
+        </div>
+        <div class="card">
+          <h3>Water Conservation</h3>
+          <p>Reduces water wastage by detecting leaks early.</p>
+        </div>
+        <div class="card">
+          <h3>Cost Efficiency</h3>
+          <p>Lowers repair costs through fast alerts and preventive action.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-title">Working Diagram</h2>
+      <p class="section-subtitle">
+        A simple flow of how the system detects and reports leakage.
+      </p>
+
+      <div class="diagram">
+        <div class="diagram-box">
+          <div>
+            <span class="icon">◉</span>
+            Sensor
+          </div>
+        </div>
+        <div class="diagram-box">
+          <div>
+            <span class="icon">▦</span>
+            Data
+          </div>
+        </div>
+        <div class="diagram-box">
+          <div>
+            <span class="icon">◎</span>
+            AI Model
+          </div>
+        </div>
+        <div class="diagram-box">
+          <div>
+            <span class="icon">!</span>
+            Alert System
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-title">Alert System</h2>
+      <div class="alert" id="alertBox">
+        System normal: No leak detected. Water flow is within the safe pressure range.
+      </div>
+    </section>
+
+    <footer>
+      <p><strong>Project by [Student Name]</strong></p>
+      <p>Course: Environmental Studies</p>
+    </footer>
+  </main>
+
+  <script>
+    const dashboardState = document.getElementById("dashboardState");
+    const pipelineStatus = document.getElementById("pipelineStatus");
+    const statusMessage = document.getElementById("statusMessage");
+    const pressureA = document.getElementById("pressureA");
+    const pressureB = document.getElementById("pressureB");
+    const pressureC = document.getElementById("pressureC");
+    const stateA = document.getElementById("stateA");
+    const stateB = document.getElementById("stateB");
+    const stateC = document.getElementById("stateC");
+    const alertBox = document.getElementById("alertBox");
+    const simulateBtn = document.getElementById("simulateBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    function simulateLeak() {
+      dashboardState.classList.add("leak");
+
+      pressureA.textContent = "71";
+      pressureB.textContent = "38";
+      pressureC.textContent = "69";
+
+      stateA.textContent = "Normal";
+      stateB.textContent = "Low";
+      stateC.textContent = "Normal";
+
+      pipelineStatus.textContent = "Leak Detected";
+      statusMessage.textContent =
+        "Abnormal pressure drop detected near Sensor B. Immediate inspection is recommended to prevent water loss.";
+
+      alertBox.classList.add("danger");
+      alertBox.textContent =
+        "Warning: Possible leak detected. Pressure has dropped below the safe range in one pipeline segment.";
+
+      simulateBtn.textContent = "Leak Detected";
+    }
+
+    function resetSystem() {
+      dashboardState.classList.remove("leak");
+
+      pressureA.textContent = "72";
+      pressureB.textContent = "70";
+      pressureC.textContent = "73";
+
+      stateA.textContent = "Normal";
+      stateB.textContent = "Normal";
+      stateC.textContent = "Normal";
+
+      pipelineStatus.textContent = "Safe";
+      statusMessage.textContent =
+        "Pressure levels are stable. No leak pattern detected in the current pipeline segment.";
+
+      alertBox.classList.remove("danger");
+      alertBox.textContent =
+        "System normal: No leak detected. Water flow is within the safe pressure range.";
+
+      simulateBtn.textContent = "Simulate Leak Detection";
+    }
+
+    simulateBtn.addEventListener("click", simulateLeak);
+    resetBtn.addEventListener("click", resetSystem);
+  </script>
+</body>
+</html>
